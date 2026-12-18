@@ -11,7 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Label } from "@/components/ui/label";
 import {
   Search,
   FileText,
@@ -21,22 +22,36 @@ import {
   TrendingUp,
   Eye,
   Download,
-  Filter,
   Plus,
   Edit,
   Trash2,
-  MoreVertical,
   MessageSquare,
-  Send
+  Send,
+  Globe,
+  Copy,
+  Check,
+  Settings,
+  Calendar,
+  AlertCircle,
+  ExternalLink,
+  Laptop,
+  UserPlus,
+  ShieldCheck,
+  X,
+  Store,
+  Building2,
+  Languages
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Header } from "@/components/Header";
+import { DashboardShell } from "@/components/DashboardShell";
+import { useTranslation } from "@/hooks/useTranslation";
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { RequestDetailModal } from "@/components/RequestDetailModal";
 import { useNavigate } from "react-router-dom";
 
 export default function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState("requests");
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedRequest, setSelectedRequest] = useState(null);
@@ -45,24 +60,154 @@ export default function AdminDashboard() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { language, setLanguage } = useTranslation();
 
-  // Authentication check
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/admin/login");
+  };
+
+  // Authentication check — Shop Admin portal only
+  const [currentUser, setCurrentUser] = useState(() => JSON.parse(localStorage.getItem("user") || "{}"));
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    if (user.role !== "admin" && user.role !== "super_admin") {
+    if (currentUser.role === "super_admin") {
+      navigate("/super-admin");
+      return;
+    }
+    if (currentUser.role !== "admin") {
       navigate("/admin/login");
     }
-  }, [navigate]);
+  }, [navigate, currentUser]);
 
+  // Query to get the latest user profile and ensure tenant is updated
+  const { data: updatedProfile } = useQuery({
+    queryKey: ["userProfile"],
+    queryFn: () => api.get("/users/profile"),
+    enabled: !!localStorage.getItem("token"),
+  });
+
+  // Sync updated profile to currentUser state and localStorage
+  useEffect(() => {
+    if (updatedProfile) {
+      const mergedUser = {
+        ...currentUser,
+        role: updatedProfile.role,
+        tenant: updatedProfile.tenant,
+        name: updatedProfile.name,
+        email: updatedProfile.email,
+      };
+      if (JSON.stringify(mergedUser) !== JSON.stringify(currentUser)) {
+        setCurrentUser(mergedUser);
+        localStorage.setItem("user", JSON.stringify(mergedUser));
+      }
+    }
+  }, [updatedProfile, currentUser]);
+
+  const isAdmin = currentUser.role === "admin";
+  const tenantId = currentUser.tenant;
+
+  // React Query queries
   const { data: requests = [], isLoading: isLoadingRequests } = useQuery({
     queryKey: ["applications"],
     queryFn: () => api.get("/applications"),
+    enabled: isAdmin,
   });
 
   const { data: services = [], isLoading: isLoadingServices } = useQuery({
-    queryKey: ["services"],
-    queryFn: () => api.get("/services"),
+    queryKey: ["services", tenantId],
+    queryFn: () => api.get(tenantId && tenantId !== "undefined" && tenantId !== "null" ? `/services?tenantId=${tenantId}` : "/services"),
+    enabled: isAdmin,
   });
+
+  // Query to get own tenant details (for admin)
+  const { data: myTenant, isLoading: isLoadingMyTenant } = useQuery({
+    queryKey: ["myTenant", tenantId],
+    queryFn: () => api.get(`/tenants/${tenantId}`),
+    enabled: !!tenantId && tenantId !== "undefined" && tenantId !== "null" && isAdmin,
+  });
+
+  // Branding Customization Form State
+  const [brandForm, setBrandForm] = useState({
+    name: "",
+    description: "",
+    logo: "",
+    primaryColor: "#3b82f6",
+    fontFamily: "Inter",
+    navbarBg: "#ffffff",
+    navbarText: "#1e293b",
+    footerBg: "#f8fafc",
+    footerText: "",
+    footerTextColor: "#64748b",
+  });
+
+  // Sync brandForm with loaded tenant details
+  useEffect(() => {
+    if (myTenant) {
+      setBrandForm({
+        name: myTenant.name || "",
+        description: myTenant.description || "",
+        logo: myTenant.logo || "",
+        primaryColor: myTenant.settings?.primaryColor || "#3b82f6",
+        fontFamily: myTenant.settings?.fontFamily || "Inter",
+        navbarBg: myTenant.settings?.navbarBg || "#ffffff",
+        navbarText: myTenant.settings?.navbarText || "#1e293b",
+        footerBg: myTenant.settings?.footerBg || "#f8fafc",
+        footerText: myTenant.settings?.footerText || `© ${new Date().getFullYear()} ${myTenant.name}. All rights reserved.`,
+        footerTextColor: myTenant.settings?.footerTextColor || "#64748b",
+      });
+    }
+  }, [myTenant]);
+
+  const [copiedLink, setCopiedLink] = useState(false);
+  const handleCopyLink = () => {
+    if (!myTenant?.slug) return;
+    const url = `${window.location.protocol}//${window.location.host}/shop/${myTenant.slug}`;
+    navigator.clipboard.writeText(url);
+    setCopiedLink(true);
+    toast({ title: "Link Copied!", description: "Public URL copied to clipboard." });
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setBrandForm(prev => ({ ...prev, logo: reader.result }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Branding update mutation
+  const updateTenantMutation = useMutation({
+    mutationFn: (updatedData) => api.patch(`/tenants/${tenantId}`, updatedData),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["myTenant", tenantId]);
+      toast({ title: "Styling Updated", description: "Your custom shop branding has been saved." });
+    },
+    onError: (err) => {
+      toast({ variant: "destructive", title: "Error", description: err.message });
+    }
+  });
+
+  const handleSaveBranding = (e) => {
+    e.preventDefault();
+    updateTenantMutation.mutate({
+      name: brandForm.name,
+      description: brandForm.description,
+      logo: brandForm.logo,
+      settings: {
+        primaryColor: brandForm.primaryColor,
+        fontFamily: brandForm.fontFamily,
+        navbarBg: brandForm.navbarBg,
+        navbarText: brandForm.navbarText,
+        footerBg: brandForm.footerBg,
+        footerText: brandForm.footerText,
+        footerTextColor: brandForm.footerTextColor,
+      }
+    });
+  };
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status }) => api.patch(`/applications/${id}`, { status }),
@@ -184,7 +329,6 @@ export default function AdminDashboard() {
   };
 
   const handleDownloadZip = (id) => {
-    // Open the download link in a new tab
     const token = localStorage.getItem('token');
     const baseUrl = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
       ? "http://localhost:5001/api"
@@ -192,29 +336,116 @@ export default function AdminDashboard() {
     window.open(`${baseUrl}/applications/${id}/download-zip?token=${token}`, '_blank');
   };
 
-  if (isLoadingRequests || isLoadingServices) return <div className="p-8 text-center">Loading dashboard data...</div>;
+  if (!isAdmin) return null;
+
+  if (isLoadingRequests || isLoadingServices || isLoadingMyTenant) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+        <p className="text-sm font-semibold text-muted-foreground">Loading dashboard portal...</p>
+      </div>
+    );
+  }
+
+  const navItems = [
+    {
+      id: "requests",
+      label: "Service Requests",
+      description: "Review, process, and complete your customers' applications",
+      icon: FileText,
+      badge: statusCounts.pending,
+    },
+    {
+      id: "services",
+      label: "Manage Services",
+      description: "Add, edit, or remove services offered in your shop",
+      icon: Laptop,
+      badge: services.length,
+    },
+    {
+      id: "chats",
+      label: "Customer Chats",
+      description: "Respond to your shop's customers in real time",
+      icon: MessageSquare,
+      badge: chatUsers.length,
+    },
+    {
+      id: "customize",
+      label: "Customize Shop",
+      description: "Configure your shop URL, colors, logo, and branding",
+      icon: Settings,
+    },
+  ];
+
+  const secondaryLinks = [
+    ...(myTenant?.slug
+      ? [
+          {
+            label: "View Live Shop",
+            to: `/shop/${myTenant.slug}`,
+            icon: ExternalLink,
+            external: true,
+          },
+        ]
+      : []),
+    {
+      label: "Public Home",
+      to: "/",
+      icon: Globe,
+    },
+  ];
+
+  const isShopSuspended = myTenant && (!myTenant.isActive || myTenant.settings?.subscriptionStatus === "inactive" || myTenant.settings?.subscriptionStatus === "expired");
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50/10 via-background to-background dark:from-slate-950 dark:via-background dark:to-background pb-12">
-      <Header />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight mb-2">Admin Dashboard</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground font-medium">Manage service requests and track center performance</p>
+    <>
+      <DashboardShell
+        theme="light"
+        brandTitle={myTenant?.name || "Cafe Admin Panel"}
+        brandSubtitle="Shop Owner Portal"
+        brandIcon={Building2}
+        roleLabel="Shop Admin"
+        navItems={navItems}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        secondaryLinks={secondaryLinks}
+        user={currentUser}
+        onLogout={handleLogout}
+        headerActions={
+          <>
+            <Button
+              variant="outline"
+              onClick={() => setLanguage(language === "en" ? "hi" : "en")}
+              className="border-border/60 hover:bg-secondary rounded-xl text-xs font-bold gap-1.5 h-9 px-3"
+            >
+              <Languages className="w-4 h-4 text-primary" />
+              <span className="hidden sm:inline">{language === "en" ? "English" : "हिन्दी"}</span>
+            </Button>
+            <Button
+              onClick={() => navigate("/admin/create-service")}
+              className="bg-primary hover:bg-primary-hover text-white shadow-sm hover:shadow-md rounded-xl h-9 px-3.5 transition-all duration-200"
+            >
+              <Plus className="w-4 h-4 sm:mr-1.5" />
+              <span className="hidden sm:inline text-xs font-semibold">Create Service</span>
+            </Button>
+          </>
+        }
+      >
+        {isShopSuspended && (
+          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900/50 p-4 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+            <div>
+              <div className="text-sm font-bold text-red-900 dark:text-red-300">
+                Your Shop is Currently Suspended
+              </div>
+              <p className="text-xs text-red-700 dark:text-red-400 mt-0.5">
+                Your shop is disabled or its subscription is {myTenant.settings?.subscriptionStatus}. Customers cannot browse or submit new applications until the Super Admin restores access.
+              </p>
+            </div>
           </div>
-          <Button 
-            onClick={() => navigate("/admin/create-service")}
-            className="bg-primary hover:bg-primary-hover text-white shadow-md hover:shadow-lg rounded-xl h-10 px-4 transition-all duration-200"
-          >
-            <Plus className="w-4.5 h-4.5 mr-1.5" />
-            <span className="text-xs font-semibold">Create Service</span>
-          </Button>
-        </div>
-
+        )}
         {/* Stats Cards */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
           <Card className="rounded-2xl border-border/50 shadow-sm bg-card overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Total Requests</CardTitle>
@@ -261,12 +492,7 @@ export default function AdminDashboard() {
           </Card>
         </div>
 
-        <Tabs defaultValue="requests" className="space-y-6">
-          <TabsList className="bg-secondary/60 border border-border/40 p-1 rounded-xl h-10.5">
-            <TabsTrigger value="requests" className="rounded-lg px-4 text-xs font-semibold py-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Service Requests</TabsTrigger>
-            <TabsTrigger value="services" className="rounded-lg px-4 text-xs font-semibold py-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Manage Services</TabsTrigger>
-            <TabsTrigger value="chats" className="rounded-lg px-4 text-xs font-semibold py-1.5 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Customer Chats</TabsTrigger>
-          </TabsList>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
 
           <TabsContent value="requests" className="space-y-6">
             <Card className="rounded-2xl border-border/50 shadow-sm bg-card">
@@ -585,15 +811,330 @@ export default function AdminDashboard() {
               </div>
             </div>
           </TabsContent>
+
+          <TabsContent value="customize" className="space-y-6">
+              <div className="grid lg:grid-cols-12 gap-8">
+                {/* Customizer Settings Form */}
+                <div className="lg:col-span-7">
+                  <Card className="rounded-2xl border-border/50 shadow-sm bg-card">
+                    <CardHeader>
+                      <CardTitle className="text-lg font-bold text-foreground">Custom Branding Editor</CardTitle>
+                      <CardDescription className="text-xs">Customize navbar design, themes, fonts, and configure custom service headers/footers.</CardDescription>
+                    </CardHeader>
+                    <form onSubmit={handleSaveBranding}>
+                      <CardContent className="space-y-5">
+                        <div className="grid sm:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground/80">Cyber Cafe Shop Name</Label>
+                            <Input 
+                              value={brandForm.name} 
+                              onChange={(e) => setBrandForm(p => ({ ...p, name: e.target.value }))}
+                              className="rounded-xl border-border/60 focus-visible:ring-primary/20 h-10.5 text-sm font-semibold"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-xs font-bold text-foreground/80">Shop Description</Label>
+                            <Input 
+                              value={brandForm.description} 
+                              onChange={(e) => setBrandForm(p => ({ ...p, description: e.target.value }))}
+                              className="rounded-xl border-border/60 focus-visible:ring-primary/20 h-10.5 text-sm font-semibold"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold text-foreground/80">Logo Icon / Brand Logo</Label>
+                          <div className="flex items-center gap-4">
+                            {brandForm.logo ? (
+                              <img src={brandForm.logo} alt="Logo" className="w-12 h-12 object-contain bg-slate-50 rounded-xl border border-border p-1" />
+                            ) : (
+                              <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-xs text-muted-foreground font-semibold">No Logo</div>
+                            )}
+                            <div className="flex-1">
+                              <input 
+                                type="file" 
+                                accept="image/*" 
+                                onChange={handleLogoUpload}
+                                className="hidden" 
+                                id="logo-uploader-btn" 
+                              />
+                              <Button 
+                                type="button" 
+                                variant="outline"
+                                onClick={() => document.getElementById('logo-uploader-btn').click()}
+                                className="border-border/80 rounded-xl text-xs font-semibold h-10"
+                              >
+                                Upload Icon Image
+                              </Button>
+                              <p className="text-[10px] text-muted-foreground mt-1">Recommended size: Square (e.g. 512x512px). Base64 encoded automatically.</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="border-t border-border/40 my-4 pt-4">
+                          <h4 className="text-xs font-bold text-foreground mb-3 flex items-center gap-1.5">
+                            <Settings className="w-4 h-4 text-primary" />
+                            Color Theme Customizer
+                          </h4>
+                          
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <div className="space-y-1.5">
+                              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Primary / Button Color</Label>
+                              <div className="flex gap-2">
+                                <input 
+                                  type="color" 
+                                  value={brandForm.primaryColor} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, primaryColor: e.target.value }))}
+                                  className="w-10 h-10 border-0 rounded-xl cursor-pointer p-0 overflow-hidden" 
+                                />
+                                <Input 
+                                  value={brandForm.primaryColor} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, primaryColor: e.target.value }))}
+                                  className="rounded-xl border-border/60 text-xs font-mono h-10 flex-1"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Navbar Background</Label>
+                              <div className="flex gap-2">
+                                <input 
+                                  type="color" 
+                                  value={brandForm.navbarBg} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, navbarBg: e.target.value }))}
+                                  className="w-10 h-10 border-0 rounded-xl cursor-pointer p-0 overflow-hidden" 
+                                />
+                                <Input 
+                                  value={brandForm.navbarBg} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, navbarBg: e.target.value }))}
+                                  className="rounded-xl border-border/60 text-xs font-mono h-10 flex-1"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Navbar Text color</Label>
+                              <div className="flex gap-2">
+                                <input 
+                                  type="color" 
+                                  value={brandForm.navbarText} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, navbarText: e.target.value }))}
+                                  className="w-10 h-10 border-0 rounded-xl cursor-pointer p-0 overflow-hidden" 
+                                />
+                                <Input 
+                                  value={brandForm.navbarText} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, navbarText: e.target.value }))}
+                                  className="rounded-xl border-border/60 text-xs font-mono h-10 flex-1"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Footer Background</Label>
+                              <div className="flex gap-2">
+                                <input 
+                                  type="color" 
+                                  value={brandForm.footerBg} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, footerBg: e.target.value }))}
+                                  className="w-10 h-10 border-0 rounded-xl cursor-pointer p-0 overflow-hidden" 
+                                />
+                                <Input 
+                                  value={brandForm.footerBg} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, footerBg: e.target.value }))}
+                                  className="rounded-xl border-border/60 text-xs font-mono h-10 flex-1"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Footer Text Color</Label>
+                              <div className="flex gap-2">
+                                <input 
+                                  type="color" 
+                                  value={brandForm.footerTextColor} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, footerTextColor: e.target.value }))}
+                                  className="w-10 h-10 border-0 rounded-xl cursor-pointer p-0 overflow-hidden" 
+                                />
+                                <Input 
+                                  value={brandForm.footerTextColor} 
+                                  onChange={(e) => setBrandForm(p => ({ ...p, footerTextColor: e.target.value }))}
+                                  className="rounded-xl border-border/60 text-xs font-mono h-10 flex-1"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-[10px] font-bold text-muted-foreground uppercase">Typography / Font</Label>
+                              <select 
+                                value={brandForm.fontFamily} 
+                                onChange={(e) => setBrandForm(p => ({ ...p, fontFamily: e.target.value }))}
+                                className="w-full border border-border/60 rounded-xl bg-card text-xs font-semibold h-10 outline-none px-2 cursor-pointer focus:ring-2 focus:ring-primary/10"
+                              >
+                                <option value="Inter">Inter</option>
+                                <option value="Roboto">Roboto</option>
+                                <option value="Poppins">Poppins</option>
+                                <option value="Outfit">Outfit</option>
+                                <option value="Montserrat">Montserrat</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold text-foreground/80">Footer Copyright Text</Label>
+                          <Input 
+                            value={brandForm.footerText} 
+                            onChange={(e) => setBrandForm(p => ({ ...p, footerText: e.target.value }))}
+                            className="rounded-xl border-border/60 focus-visible:ring-primary/20 h-10.5 text-sm font-semibold"
+                            placeholder="e.g. © 2026 Jabalpur Cyber Cafe. All rights reserved."
+                          />
+                        </div>
+                      </CardContent>
+                      <CardFooter className="flex justify-end gap-3 pb-6 px-6">
+                        <Button 
+                          type="submit" 
+                          disabled={updateTenantMutation.isPending}
+                          className="bg-primary hover:bg-primary-hover text-white shadow-md hover:shadow-lg rounded-xl h-11 px-6 transition-all duration-200"
+                        >
+                          {updateTenantMutation.isPending ? "Saving..." : "Save Branding Changes"}
+                        </Button>
+                      </CardFooter>
+                    </form>
+                  </Card>
+                </div>
+
+                {/* Right Column: Live Mockup & Link Card */}
+                <div className="lg:col-span-5 space-y-6">
+                  {/* Shareable Link Card */}
+                  <Card className="rounded-2xl border-border/50 shadow-sm bg-card overflow-hidden">
+                    <CardHeader className="bg-gradient-to-r from-blue-500/5 to-indigo-500/5 py-5 px-6">
+                      <CardTitle className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                        <Globe className="w-4 h-4 text-primary" />
+                        Your Cyber Cafe Public Link
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-5 px-6 pb-5 space-y-3">
+                      <p className="text-xs text-muted-foreground leading-normal">
+                        Give this URL to your customers. They will land directly on your customized service page and apply under your portal.
+                      </p>
+                      
+                      <div className="flex bg-slate-50 dark:bg-slate-900 border border-border/40 p-2 rounded-xl items-center justify-between gap-2 overflow-hidden">
+                        <span className="text-[11px] font-semibold text-foreground truncate select-all">
+                          {myTenant?.slug 
+                            ? `${window.location.protocol}//${window.location.host}/shop/${myTenant.slug}` 
+                            : "Generating your unique shop link..."}
+                        </span>
+                        
+                        <Button 
+                          type="button" 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={handleCopyLink}
+                          disabled={!myTenant?.slug}
+                          className="w-8 h-8 rounded-lg shrink-0 text-muted-foreground hover:text-primary hover:bg-primary/5 disabled:opacity-50"
+                        >
+                          {copiedLink ? <Check className="w-4.5 h-4.5 text-emerald-500" /> : <Copy className="w-4.5 h-4.5" />}
+                        </Button>
+                      </div>
+                      
+                      <Button
+                        type="button"
+                        variant="link"
+                        disabled={!myTenant?.slug}
+                        onClick={() => {
+                          if (myTenant?.slug) {
+                            window.open(`/shop/${myTenant.slug}`, '_blank');
+                          }
+                        }}
+                        className="text-xs font-semibold text-primary p-0 h-auto inline-flex items-center gap-1 hover:underline disabled:opacity-50"
+                      >
+                        Visit Shop Portal <ExternalLink className="w-3.5 h-3.5" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+
+                  {/* Device mockup Live Preview */}
+                  <div className="border border-border/60 rounded-[32px] p-3 shadow-xl bg-slate-900/5 dark:bg-slate-900/40 relative">
+                    <div className="absolute top-4 left-1/2 -translate-x-1/2 w-24 h-4 bg-slate-800 dark:bg-slate-900 rounded-full z-10 hidden md:block"></div>
+                    <div className="bg-background rounded-[24px] border border-border/40 overflow-hidden shadow-inner flex flex-col min-h-[460px] max-h-[460px]" style={{ fontFamily: brandForm.fontFamily }}>
+                      {/* Nav Mockup */}
+                      <div className="px-4 py-3 flex items-center justify-between border-b border-border/30" style={{ backgroundColor: brandForm.navbarBg, color: brandForm.navbarText }}>
+                        <div className="flex items-center gap-1.5">
+                          {brandForm.logo ? (
+                            <img src={brandForm.logo} alt="Preview Icon" className="w-5.5 h-5.5 object-contain" />
+                          ) : (
+                            <div className="w-5 h-5 bg-primary/20 rounded-md"></div>
+                          )}
+                          <span className="text-[11px] font-bold truncate max-w-[120px]">{brandForm.name || "Cafe Name"}</span>
+                        </div>
+                        <Badge className="text-[8px] font-bold px-1.5 h-4.5" style={{ backgroundColor: brandForm.primaryColor, color: '#ffffff' }}>Live Mock</Badge>
+                      </div>
+
+                      {/* Mockup Body */}
+                      <div className="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-50/40 dark:bg-slate-950/20 text-left">
+                        <div className="text-center space-y-1.5 pb-2">
+                          <h4 className="text-xs font-extrabold text-foreground">{brandForm.name || "Cyber Cafe Portal"}</h4>
+                          <p className="text-[9px] text-muted-foreground leading-normal max-w-[180px] mx-auto">
+                            {brandForm.description || "All government and digital services made simple for you."}
+                          </p>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {/* Sample service cards */}
+                          <div className="bg-card border border-border/40 rounded-xl p-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)] space-y-2">
+                            <div className="flex justify-between items-start">
+                              <h5 className="text-[10px] font-extrabold text-foreground">Aadhar Card Update</h5>
+                              <span className="text-[9px] font-bold text-muted-foreground">₹150</span>
+                            </div>
+                            <p className="text-[8px] text-muted-foreground line-clamp-2 leading-relaxed">
+                              Update your Aadhar card details including photo and mobile numbers instantly.
+                            </p>
+                            <Button 
+                              type="button" 
+                              className="w-full text-[8px] font-bold h-6 rounded-lg text-white" 
+                              style={{ backgroundColor: brandForm.primaryColor }}
+                            >
+                              Apply Service
+                            </Button>
+                          </div>
+
+                          <div className="bg-card border border-border/40 rounded-xl p-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)] space-y-2">
+                            <div className="flex justify-between items-start">
+                              <h5 className="text-[10px] font-extrabold text-foreground">Samagra ID Services</h5>
+                              <span className="text-[9px] font-bold text-muted-foreground">₹100</span>
+                            </div>
+                            <p className="text-[8px] text-muted-foreground line-clamp-2 leading-relaxed">
+                              Register or update family members in Samagra details for benefits.
+                            </p>
+                            <Button 
+                              type="button" 
+                              className="w-full text-[8px] font-bold h-6 rounded-lg text-white" 
+                              style={{ backgroundColor: brandForm.primaryColor }}
+                            >
+                              Apply Service
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Footer Mockup */}
+                      <div className="py-3 px-4 text-center text-[8px] leading-relaxed border-t border-border/30" style={{ backgroundColor: brandForm.footerBg, color: brandForm.footerTextColor }}>
+                        <div>{brandForm.footerText || "© 2026 Shop Portal. All rights reserved."}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
         </Tabs>
-      </div>
+      </DashboardShell>
 
       <RequestDetailModal 
         request={selectedRequest} 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
       />
-    </div>
+    </>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import {
@@ -28,12 +28,21 @@ export default function AdminLogin() {
   const mutation = useMutation({
     mutationFn: (data) => api.post("/users/login", data),
     onSuccess: (data) => {
-      // Security check: Only allow admin/super_admin roles
-      if (data.role !== "admin" && data.role !== "super_admin") {
+      if (data.role === "super_admin") {
+        toast({
+          variant: "destructive",
+          title: "Super Admin Account",
+          description: "Please use the dedicated Super Admin login at /super-admin/login.",
+        });
+        return;
+      }
+
+      // Security check: Only allow shop admin role
+      if (data.role !== "admin") {
         toast({
           variant: "destructive",
           title: "Access Denied",
-          description: "You do not have administrative privileges.",
+          description: "You do not have shop admin privileges.",
         });
         return;
       }
@@ -109,7 +118,7 @@ export default function AdminLogin() {
                 />
               </div>
             </CardContent>
-            <CardFooter className="pb-8">
+            <CardFooter className="flex flex-col gap-3 pb-8">
               <Button 
                 type="submit" 
                 className="w-full bg-primary hover:bg-primary-hover text-white shadow-md hover:shadow-lg rounded-xl h-11 transition-all duration-200" 
@@ -117,6 +126,12 @@ export default function AdminLogin() {
               >
                 {mutation.isPending ? "Authenticating..." : "Login to Dashboard"}
               </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                Platform Owner?{" "}
+                <Link to="/super-admin/login" className="text-primary hover:underline font-semibold">
+                  Super Admin Login →
+                </Link>
+              </p>
             </CardFooter>
           </form>
         </Card>

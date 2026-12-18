@@ -7,7 +7,9 @@ const getServices = async (req, res) => {
   try {
     const tenantId = req.query.tenantId;
     const filter = { isActive: true };
-    if (tenantId) filter.tenant = tenantId;
+    if (tenantId && tenantId !== 'undefined' && tenantId !== 'null') {
+      filter.tenant = tenantId;
+    }
 
     const services = await Service.find(filter);
     res.json(services);
@@ -92,6 +94,9 @@ const updateService = async (req, res) => {
     const service = await Service.findById(req.params.id);
 
     if (service) {
+      if (req.user.role !== 'super_admin' && service.tenant?.toString() !== req.user.tenant?.toString()) {
+        return res.status(403).json({ message: 'Not authorized to update another shop\'s service' });
+      }
       service.title = req.body.title || service.title;
       service.titleHindi = req.body.titleHindi !== undefined ? req.body.titleHindi : service.titleHindi;
       service.description = req.body.description || service.description;
@@ -128,6 +133,9 @@ const deleteService = async (req, res) => {
     const service = await Service.findById(req.params.id);
 
     if (service) {
+      if (req.user.role !== 'super_admin' && service.tenant?.toString() !== req.user.tenant?.toString()) {
+        return res.status(403).json({ message: 'Not authorized to delete another shop\'s service' });
+      }
       await Service.deleteOne({ _id: req.params.id });
       res.json({ message: 'Service removed' });
     } else {

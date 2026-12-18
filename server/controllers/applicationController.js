@@ -7,6 +7,7 @@ import { URL } from 'url';
 import Request from '../models/Request.js';
 import Service from '../models/Service.js';
 import Message from '../models/Message.js';
+import Tenant from '../models/Tenant.js';
 import cloudinary from '../config/cloudinary.js';
 import asyncHandler from '../middleware/asyncHandler.js';
 
@@ -94,6 +95,15 @@ const createApplication = asyncHandler(async (req, res) => {
     if (!service) {
       res.status(404);
       throw new Error('Service not found');
+    }
+
+    const targetTenantId = service.tenant || tenantId || req.user.tenant;
+    if (targetTenantId) {
+      const shop = await Tenant.findById(targetTenantId).select('isActive settings.subscriptionStatus');
+      if (shop && (!shop.isActive || shop.settings?.subscriptionStatus === 'inactive' || shop.settings?.subscriptionStatus === 'expired')) {
+        res.status(403);
+        throw new Error('This shop is currently suspended and cannot accept new applications');
+      }
     }
 
     // Upload each file to Cloudinary and collect document info
@@ -189,6 +199,10 @@ const updateApplicationStatus = asyncHandler(async (req, res) => {
   const request = await Request.findById(req.params.id).populate('service');
 
   if (request) {
+    if (req.user.role !== 'super_admin' && request.tenant?.toString() !== req.user.tenant?.toString()) {
+      res.status(403);
+      throw new Error('Not authorized to update another shop\'s application');
+    }
     const oldStatus = request.status;
     request.status = status || request.status;
     if (remarks) request.remarks.push(remarks);

@@ -28,6 +28,7 @@ import userRoutes from './routes/userRoutes.js';
 import serviceRoutes from './routes/serviceRoutes.js';
 import applicationRoutes from './routes/applicationRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
+import tenantRoutes from './routes/tenantRoutes.js';
 
 // ... middlewares ...
 
@@ -36,6 +37,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/tenants', tenantRoutes);
 
 app.get('/', (req, res) => {
   res.send('API is running...');

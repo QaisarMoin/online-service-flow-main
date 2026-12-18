@@ -64,8 +64,15 @@ const getChatUsers = asyncHandler(async (req, res) => {
   // Find distinct userIds in messages
   const userIds = await Message.distinct('userId');
 
+  // Build user query — admin sees only customers in their tenant, super_admin sees all
+  let userFilter = { _id: { $in: userIds } };
+  if (req.user.role === 'admin' && req.user.tenant) {
+    // Only fetch users who belong to this admin's tenant
+    userFilter.tenant = req.user.tenant;
+  }
+
   // Fetch user details for those IDs
-  const users = await User.find({ _id: { $in: userIds } })
+  const users = await User.find(userFilter)
     .select('name email role phone createdAt')
     .sort('-updatedAt');
 

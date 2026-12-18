@@ -7,10 +7,20 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Environment variables
+.env
+.env.*
+server/.env
+server/.env.*
+!.env.example
+!server/.env.example
+
 node_modules
+server/node_modules
 dist
 dist-ssr
 *.local
+server/uploads/temp/*
 
 # Editor directories and files
 .vscode/*

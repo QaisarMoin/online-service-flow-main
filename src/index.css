@@ -152,6 +152,52 @@
   animation: pulseGlow 8s ease-in-out infinite;
 }
 
+@keyframes gradientFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient-text {
+  background-size: 200% 200%;
+  animation: gradientFlow 5s ease infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+@keyframes wordFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  15%, 85% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.animate-word-swap {
+  animation: wordFadeUp 2.6s ease-in-out;
+}
+
 /* Smooth transiton defaults for utility classes */
 .card-hover-effect {
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);

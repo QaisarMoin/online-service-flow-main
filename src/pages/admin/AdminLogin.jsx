@@ -139,7 +139,7 @@ export default function AdminLogin() {
 
       {/* Footer copyright spacer */}
       <div className="py-4 text-center text-[10px] text-muted-foreground border-t border-border/10 bg-card/10 backdrop-blur-sm">
-        &copy; {new Date().getFullYear()} MP Online Hub. All rights reserved.
+        &copy; {new Date().getFullYear()} Online Kendra. All rights reserved.
       </div>
     </div>
   );

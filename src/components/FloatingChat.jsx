@@ -151,10 +151,10 @@ export function FloatingChat() {
   if (!isRegularUser) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
       {/* Chat Window */}
       {isOpen && (
-        <div className="bg-card/95 border border-border/80 rounded-2xl w-[360px] sm:w-[400px] h-[500px] shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md flex flex-col mb-4 overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
+        <div className="bg-card/95 border border-border/80 rounded-2xl w-[calc(100vw-2rem)] max-w-[380px] sm:w-[400px] h-[72vh] max-h-[500px] shadow-[0_12px_40px_rgba(0,0,0,0.12)] backdrop-blur-md flex flex-col mb-3 sm:mb-4 overflow-hidden animate-in slide-in-from-bottom-5 duration-200">
           
           {/* Chat Header */}
           <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white p-4 flex items-center justify-between shadow-sm">

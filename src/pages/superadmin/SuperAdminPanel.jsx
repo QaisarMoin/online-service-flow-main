@@ -170,7 +170,7 @@ export default function SuperAdminPanel() {
     {
       id: "overview",
       label: "Platform Overview",
-      description: "Monitor all shops, customers, requests, and revenue across MP Online Hub",
+      description: "Monitor all shops, customers, requests, and revenue across Online Kendra",
       icon: LayoutDashboard,
     },
     {

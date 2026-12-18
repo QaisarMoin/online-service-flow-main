@@ -88,7 +88,7 @@ export default function SuperAdminSetup() {
           <div className="w-8 h-8 bg-gradient-to-tr from-indigo-500 to-violet-500 rounded-lg flex items-center justify-center shadow-lg">
             <Building2 className="w-4 h-4 text-white" />
           </div>
-          <span className="text-white font-bold text-sm">MP Online Hub</span>
+          <span className="text-white font-bold text-sm">Online Kendra</span>
         </Link>
         <Link to="/super-admin/login" className="text-white/50 hover:text-white/80 text-xs transition-colors">
           Already have an account? Login →
@@ -132,7 +132,7 @@ export default function SuperAdminSetup() {
                 First-Time Setup
               </CardTitle>
               <CardDescription className="text-sm text-white/50">
-                Create the Super Admin account for MP Online Hub
+                Create the Super Admin account for Online Kendra
               </CardDescription>
             </CardHeader>
 
@@ -244,7 +244,7 @@ export default function SuperAdminSetup() {
           </Card>
 
           <p className="text-center text-xs text-white/20 mt-6">
-            © {new Date().getFullYear()} MP Online Hub. All rights reserved.
+            © {new Date().getFullYear()} Online Kendra. All rights reserved.
           </p>
         </div>
       </div>

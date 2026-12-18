@@ -16,8 +16,8 @@ const translations = {
     digitalServiceCenter: "Digital Service Center",
     
     // Hero Section / Index
-    heroTitle: "MP Online Service Portal",
-    heroSubtitle: "Access all MP Online services digitally from home. Upload documents, track progress, and get instant updates.",
+    heroTitle: "Online Kendra Service Portal",
+    heroSubtitle: "Access all digital and citizen services from home. Upload documents, track progress, and get instant updates.",
     searchPlaceholder: "Search services (Aadhar, Income, etc.)",
     badgeFast: "Fast Processing",
     badgeSecure: "Secure Document Upload",
@@ -100,8 +100,8 @@ const translations = {
     digitalServiceCenter: "डिजिटल सेवा केंद्र",
     
     // Hero Section / Index
-    heroTitle: "एमपी ऑनलाइन सेवा पोर्टल",
-    heroSubtitle: "घर बैठे डिजिटल रूप से सभी एमपी ऑनलाइन सेवाओं का उपयोग करें। दस्तावेज़ अपलोड करें, प्रगति को ट्रैक करें और तुरंत अपडेट प्राप्त करें।",
+    heroTitle: "ऑनलाइन केंद्र सेवा पोर्टल",
+    heroSubtitle: "घर बैठे डिजिटल रूप से सभी ऑनलाइन केंद्र सेवाओं का उपयोग करें। दस्तावेज़ अपलोड करें, प्रगति को ट्रैक करें और तुरंत अपडेट प्राप्त करें।",
     searchPlaceholder: "सेवाएं खोजें (आधार, आय प्रमाण पत्र, आदि)",
     badgeFast: "तेजी से प्रसंस्करण",
     badgeSecure: "सुरक्षित दस्तावेज़ अपलोड",

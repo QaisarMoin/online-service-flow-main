@@ -104,7 +104,7 @@ const Index = () => {
       ) : (
         <>
           {/* Hero Section */}
-          <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/70 via-background to-background dark:from-slate-950 dark:via-background dark:to-background py-20 lg:py-24 border-b border-border/30">
+          <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/70 via-background to-background dark:from-slate-950 dark:via-background dark:to-background py-12 sm:py-20 lg:py-24 border-b border-border/30">
             {/* Glow Blobs */}
             <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-[100px] pointer-events-none" />
             <div className="absolute bottom-[-10%] right-[-10%] w-[45%] h-[45%] bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-[100px] pointer-events-none" />
@@ -117,7 +117,7 @@ const Index = () => {
                 <Badge className="bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border-none font-semibold text-xs tracking-wider uppercase px-3 py-1 rounded-full mb-6">
                   ⚡ {language === 'hi' ? "सुरक्षित और विश्वसनीय डिजिटल पोर्टल" : "Safe & Secure Digital Portal"}
                 </Badge>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.15] mb-6">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.15] mb-4 sm:mb-6">
                   {language === 'hi' ? (
                     <>
                       सरकारी सेवाएं <br className="hidden sm:inline" />
@@ -172,12 +172,12 @@ const Index = () => {
               </div>
 
               {/* Category Filters */}
-              <div className="max-w-4xl mx-auto mb-10 flex flex-wrap justify-center gap-2">
+              <div className="max-w-4xl mx-auto mb-8 sm:mb-10 flex flex-wrap justify-center gap-2">
                 <Button
                   variant={selectedCategory === "all" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setSelectedCategory("all")}
-                  className={`rounded-full px-6 text-xs sm:text-sm font-semibold h-11 transition-all duration-200 ${
+                  className={`rounded-full px-4 sm:px-6 text-xs sm:text-sm font-semibold h-9 sm:h-11 transition-all duration-200 ${
                     selectedCategory === "all" 
                       ? "bg-primary text-white shadow-md hover:bg-primary-hover shadow-primary/20" 
                       : "border-border/60 hover:bg-secondary text-muted-foreground hover:text-foreground"
@@ -194,7 +194,7 @@ const Index = () => {
                       variant={isSelected ? "default" : "outline"}
                       size="sm"
                       onClick={() => setSelectedCategory(category)}
-                      className={`rounded-full px-6 text-xs sm:text-sm font-semibold h-11 transition-all duration-200 ${
+                      className={`rounded-full px-4 sm:px-6 text-xs sm:text-sm font-semibold h-9 sm:h-11 transition-all duration-200 ${
                         isSelected 
                           ? "bg-primary text-white shadow-md hover:bg-primary-hover shadow-primary/20" 
                           : "border-border/60 hover:bg-secondary text-muted-foreground hover:text-foreground"
@@ -266,7 +266,7 @@ const Index = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="max-w-4xl mx-auto text-center">
                 <h3 className="text-2xl font-bold tracking-tight text-foreground mb-12">
-                  {tenant ? `Why Choose ${tenant.name}?` : (language === 'hi' ? "एमपी ऑनलाइन हब क्यों चुनें?" : "Why Choose MP Online Hub?")}
+                  {tenant ? `Why Choose ${tenant.name}?` : (language === 'hi' ? "ऑनलाइन केंद्र क्यों चुनें?" : "Why Choose Online Kendra?")}
                 </h3>
                 <div className="grid md:grid-cols-3 gap-8">
                   <div className="bg-card border border-border/40 p-8 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.01)] hover:shadow-md transition-shadow duration-300 text-center">
@@ -331,7 +331,7 @@ const Index = () => {
                 </div>
               )}
               <h3 className="text-base font-bold tracking-tight">
-                {tenant ? tenant.name : "MP Online Hub"}
+                {tenant ? tenant.name : (language === 'hi' ? "ऑनलाइन केंद्र" : "Online Kendra")}
               </h3>
             </div>
             <p className="text-xs opacity-70 mb-8">
@@ -340,7 +340,7 @@ const Index = () => {
                 : "Your trusted partner for all government applications, certificates, and digital services.")}
             </p>
             <div className="text-[10px] opacity-60 border-t border-border/30 pt-6 max-w-md mx-auto">
-              {tenant?.settings?.footerText ? tenant.settings.footerText : `© ${new Date().getFullYear()} MP Online Hub. All rights reserved.`}
+              {tenant?.settings?.footerText ? tenant.settings.footerText : `© ${new Date().getFullYear()} Online Kendra. All rights reserved.`}
             </div>
           </div>
         </div>

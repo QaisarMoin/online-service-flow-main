@@ -95,7 +95,7 @@ export function LandingDashboardPreview({ isHi }) {
           </div>
           <div className="flex items-center gap-1.5 bg-background/90 border border-border/60 rounded-lg px-3 py-1 text-[11px] font-mono text-muted-foreground max-w-xs w-full justify-center">
             <Lock className="w-3 h-3 text-emerald-500 shrink-0" />
-            <span className="truncate">mponlinehub.in/admin</span>
+            <span className="truncate">onlinekendra.in/admin</span>
           </div>
           <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-full">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

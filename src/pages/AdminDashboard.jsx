@@ -40,7 +40,8 @@ import {
   X,
   Store,
   Building2,
-  Languages
+  Languages,
+  ArrowLeft
 } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { DashboardShell } from "@/components/DashboardShell";
@@ -545,11 +546,11 @@ export default function AdminDashboard() {
                               <div className="font-extrabold text-foreground text-base">₹{request.amount}</div>
                               <div className="text-[10px] text-muted-foreground font-medium">Paid</div>
                             </div>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2 w-full sm:w-auto justify-end">
                               <Button 
                                 variant="outline" 
                                 onClick={() => { setSelectedRequest(request); setIsModalOpen(true); }}
-                                className="border-border/80 hover:bg-secondary rounded-xl text-xs sm:text-sm font-bold px-5 h-11 min-w-[90px] transition-all"
+                                className="border-border/80 hover:bg-secondary rounded-xl text-xs sm:text-sm font-bold px-3.5 sm:px-5 h-9 sm:h-11 transition-all"
                               >
                                 <Eye className="w-4 h-4 mr-1.5 text-muted-foreground" />
                                 View
@@ -557,7 +558,7 @@ export default function AdminDashboard() {
                               <Button 
                                 variant="outline" 
                                 onClick={() => handleDownloadZip(request._id)}
-                                className="border-border/80 hover:bg-secondary rounded-xl text-xs sm:text-sm font-bold px-5 h-11 min-w-[80px] transition-all"
+                                className="border-border/80 hover:bg-secondary rounded-xl text-xs sm:text-sm font-bold px-3.5 sm:px-5 h-9 sm:h-11 transition-all"
                               >
                                 <Download className="w-4 h-4 mr-1.5 text-muted-foreground" />
                                 ZIP
@@ -566,7 +567,7 @@ export default function AdminDashboard() {
                               {request.status === "pending" && (
                                 <Button 
                                   onClick={() => updateStatusMutation.mutate({ id: request._id, status: "processing" })}
-                                  className="bg-primary hover:bg-primary-hover text-white rounded-xl text-xs sm:text-sm font-bold px-5 h-11 min-w-[95px] shadow-sm transition-all"
+                                  className="bg-primary hover:bg-primary-hover text-white rounded-xl text-xs sm:text-sm font-bold px-4 sm:px-5 h-9 sm:h-11 shadow-sm transition-all"
                                 >
                                   Accept
                                 </Button>
@@ -574,7 +575,7 @@ export default function AdminDashboard() {
                               {request.status === "processing" && (
                                 <Button 
                                   onClick={() => updateStatusMutation.mutate({ id: request._id, status: "completed" })}
-                                  className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold px-5 h-11 min-w-[110px] shadow-sm transition-all"
+                                  className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold px-4 sm:px-5 h-9 sm:h-11 shadow-sm transition-all"
                                 >
                                   Complete
                                 </Button>
@@ -665,9 +666,9 @@ export default function AdminDashboard() {
           </TabsContent>
           
           <TabsContent value="chats" className="space-y-6">
-            <div className="grid md:grid-cols-12 gap-6 h-[550px] max-h-[550px] border border-border/40 rounded-2xl overflow-hidden bg-card shadow-sm" style={{ height: '550px', maxHeight: '550px' }}>
-              {/* Left sidebar: Chat Users */}
-              <div className="md:col-span-4 border-r border-border/40 flex flex-col h-full max-h-[550px] bg-slate-50/20 dark:bg-slate-950/20" style={{ height: '100%', maxHeight: '550px' }}>
+            <div className="grid grid-cols-1 md:grid-cols-12 h-[70vh] min-h-[440px] max-h-[600px] md:h-[550px] border border-border/40 rounded-2xl overflow-hidden bg-card shadow-sm">
+              {/* Left sidebar: Chat Users (hidden on mobile when a thread is open) */}
+              <div className={`${activeChatUserId ? "hidden md:flex" : "flex"} md:col-span-4 border-r border-border/40 flex-col h-full min-h-0 bg-slate-50/20 dark:bg-slate-950/20`}>
                 <div className="p-4 border-b border-border/40 bg-card">
                   <h3 className="font-bold text-sm text-foreground">Customer Conversations</h3>
                   <p className="text-[10px] text-muted-foreground font-medium">Select a user to chat</p>
@@ -709,21 +710,31 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Right area: Chat conversation */}
-              <div className="md:col-span-8 flex flex-col h-full max-h-[550px] bg-card" style={{ height: '100%', maxHeight: '550px' }}>
+              {/* Right area: Chat conversation (shown on mobile when a thread is selected) */}
+              <div className={`${activeChatUserId ? "flex" : "hidden md:flex"} md:col-span-8 flex-col h-full min-h-0 bg-card`}>
                 {activeChatUserId ? (
                   <>
                     {/* Header */}
                     {(() => {
                       const activeUser = chatUsers.find((u) => u._id === activeChatUserId);
                       return (
-                        <div className="p-4 border-b border-border/40 bg-slate-50/30 dark:bg-slate-950/10 flex items-center justify-between">
-                          <div>
-                            <h3 className="font-bold text-xs sm:text-sm text-foreground leading-tight">
+                        <div className="p-3 sm:p-4 border-b border-border/40 bg-slate-50/30 dark:bg-slate-950/10 flex items-center gap-3">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setActiveChatUserId(null)}
+                            className="md:hidden h-8 w-8 rounded-lg shrink-0"
+                            aria-label="Back to customer list"
+                          >
+                            <ArrowLeft className="w-4 h-4" />
+                          </Button>
+                          <div className="min-w-0">
+                            <h3 className="font-bold text-xs sm:text-sm text-foreground leading-tight truncate">
                               {activeUser ? activeUser.name : "Customer"}
                             </h3>
-                            <span className="text-[10px] text-muted-foreground font-semibold mt-1 block">
-                              Email: {activeUser?.email} | Phone: {activeUser?.phone || "N/A"}
+                            <span className="text-[10px] text-muted-foreground font-semibold mt-0.5 block truncate">
+                              {activeUser?.email} {activeUser?.phone ? `| ${activeUser.phone}` : ""}
                             </span>
                           </div>
                         </div>

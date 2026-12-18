@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Header } from "@/components/Header";
+import { BrandLogo } from "@/components/BrandLogo";
 import { LandingDashboardPreview } from "@/components/LandingDashboardPreview";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
@@ -11,7 +12,6 @@ import {
   Clock,
   Users,
   ArrowRight,
-  Building2,
   Lock,
   Store,
   MessageSquare,
@@ -173,7 +173,7 @@ const LandingPage = () => {
       <Header />
 
       {/* ── HERO SECTION WITH ANIMATED TAGLINE & ADMIN DASHBOARD PREVIEW FIRST ── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/80 via-background to-background dark:from-slate-950 dark:via-background dark:to-background pt-12 pb-20 lg:pt-16 lg:pb-24 border-b border-border/40">
+      <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/80 via-background to-background dark:from-slate-950 dark:via-background dark:to-background pt-8 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24 border-b border-border/40">
         {/* Ambient Glows & Dot Grid */}
         <div className="absolute -top-24 left-1/4 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute top-20 right-1/4 w-[420px] h-[420px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
@@ -183,12 +183,12 @@ const LandingPage = () => {
           {/* Top Copy */}
           <div className="max-w-4xl mx-auto text-center">
             {/* Animated Tagline Pill */}
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-card/95 border border-blue-200/70 dark:border-indigo-800/60 shadow-sm px-4 py-2 rounded-full mb-5 animate-float-slow">
-              <span className="relative flex h-2.5 w-2.5">
+            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-card/95 border border-blue-200/70 dark:border-indigo-800/60 shadow-sm px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl sm:rounded-full mb-5 max-w-full animate-float-slow">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
               </span>
-              <Home className="w-3.5 h-3.5 text-primary" />
+              <Home className="w-3.5 h-3.5 text-primary shrink-0" />
               <span className="text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent animate-gradient-text">
                 {isHi
                   ? "अब पूरा साइबर कैफे आपके घर में"
@@ -197,14 +197,14 @@ const LandingPage = () => {
               <span className="hidden sm:inline text-border">•</span>
               <span
                 key={serviceIndex}
-                className="text-xs font-bold text-foreground/80 animate-word-swap inline-flex items-center gap-1"
+                className="text-[11px] sm:text-xs font-bold text-foreground/80 animate-word-swap inline-flex items-center gap-1"
               >
-                <Sparkles className="w-3 h-3 text-amber-500" />
+                <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
                 {rotatingServices[serviceIndex]}
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.12] mb-5">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.14] mb-4 sm:mb-5">
               {isHi ? (
                 <>
                   अपने साइबर कैफे को बनाएं{" "}
@@ -222,18 +222,18 @@ const LandingPage = () => {
               )}
             </h1>
 
-            <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-lg text-muted-foreground mb-7 sm:mb-8 max-w-2xl mx-auto leading-relaxed">
               {isHi
                 ? "आधार कार्ड सुधार, पैन कार्ड, ड्राइविंग लाइसेंस और सभी सरकारी सेवाएं — इंटीग्रेटेड शॉप-टू-कस्टमर चैट और स्मार्ट एडमिन डैशबोर्ड के साथ।"
                 : "Offer Aadhar Card Correction, PAN Card, Driving License, and all citizen services online — complete with an integrated Shop-to-Customer Chat system."}
             </p>
 
             {/* Primary CTA Buttons */}
-            <div className="flex flex-wrap items-center justify-center gap-3.5 mb-7">
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 mb-7 max-w-sm sm:max-w-none mx-auto">
               <Button
                 onClick={() => scrollToSection("get-your-shop")}
                 size="lg"
-                className="bg-primary hover:bg-primary-hover text-white rounded-xl h-12 px-6 text-sm font-bold shadow-lg shadow-primary/25 transition-all"
+                className="w-full sm:w-auto bg-primary hover:bg-primary-hover text-white rounded-xl h-11 sm:h-12 px-6 text-sm font-bold shadow-lg shadow-primary/25 transition-all"
               >
                 <Store className="w-4 h-4 mr-2" />
                 {isHi ? "अपनी शॉप शुरू करें" : "Get Your Online Shop"}
@@ -243,7 +243,7 @@ const LandingPage = () => {
                 onClick={() => navigate("/admin/login")}
                 variant="outline"
                 size="lg"
-                className="rounded-xl h-12 px-6 text-sm font-bold border-border/80 bg-card/80 backdrop-blur-sm hover:bg-secondary"
+                className="w-full sm:w-auto rounded-xl h-11 sm:h-12 px-6 text-sm font-bold border-border/80 bg-card/80 backdrop-blur-sm hover:bg-secondary"
               >
                 <Lock className="w-4 h-4 mr-2 text-indigo-600" />
                 {isHi ? "शॉप एडमिन लॉगिन" : "Shop Admin Login"}
@@ -252,7 +252,7 @@ const LandingPage = () => {
                 onClick={() => navigate("/auth")}
                 variant="ghost"
                 size="lg"
-                className="rounded-xl h-12 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                className="w-full sm:w-auto rounded-xl h-10 sm:h-12 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground"
               >
                 {isHi ? "ग्राहक लॉगिन / रजिस्टर →" : "Customer Login / Register →"}
               </Button>
@@ -302,7 +302,7 @@ const LandingPage = () => {
       </section>
 
       {/* ── HOW IT WORKS FOR SHOP OWNERS & CUSTOMERS ── */}
-      <section id="how-it-works" className="py-20 lg:py-24">
+      <section id="how-it-works" className="py-14 sm:py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-14">
             <Badge variant="outline" className="rounded-full px-3 py-1 text-xs font-semibold mb-3 border-primary/30 text-primary">
@@ -361,7 +361,7 @@ const LandingPage = () => {
       </section>
 
       {/* ── POWERFUL FEATURES GRID ── */}
-      <section className="py-20 lg:py-24 bg-slate-50/70 dark:bg-slate-900/30 border-y border-border/40">
+      <section className="py-14 sm:py-20 lg:py-24 bg-slate-50/70 dark:bg-slate-900/30 border-y border-border/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-14">
             <Badge variant="outline" className="rounded-full px-3 py-1 text-xs font-semibold mb-3 border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
@@ -433,7 +433,7 @@ const LandingPage = () => {
       </section>
 
       {/* ── OPERATOR ONBOARDING / CTA BANNER ── */}
-      <section id="get-your-shop" className="py-20">
+      <section id="get-your-shop" className="py-14 sm:py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-8 sm:p-12 text-center text-white shadow-2xl">
             <div className="absolute -top-20 -right-20 w-72 h-72 bg-indigo-500/20 rounded-full blur-[90px] pointer-events-none" />
@@ -478,10 +478,10 @@ const LandingPage = () => {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
             <div className="space-y-3 sm:col-span-2 lg:col-span-1">
               <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
-                  <Building2 className="w-4 h-4 text-white" />
-                </div>
-                <span className="text-base font-bold tracking-tight">MP Online Hub</span>
+                <BrandLogo className="w-8 h-8 rounded-lg shadow-md" iconClassName="w-4 h-4" />
+                <span className="text-base font-bold tracking-tight">
+                  {isHi ? "ऑनलाइन केंद्र" : "Online Kendra"}
+                </span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {isHi
@@ -532,13 +532,13 @@ const LandingPage = () => {
               </h4>
               <ul className="space-y-2 text-xs text-muted-foreground">
                 <li>Jabalpur, Madhya Pradesh</li>
-                <li>+91 99999 88888</li>
+                <li>+91 7869752084</li>
               </ul>
             </div>
           </div>
 
           <div className="text-[11px] text-muted-foreground border-t border-border/40 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <span>© {new Date().getFullYear()} MP Online Hub. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} Online Kendra. All rights reserved.</span>
             <span>{isHi ? "अब साइबर कैफे आपके घर में" : "Now Cyber Cafe Is In Your House"}</span>
           </div>
         </div>

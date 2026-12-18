@@ -83,12 +83,12 @@ export function Header({ tenant }) {
           {/* Desktop Center Contact Info */}
           <div className="hidden lg:flex items-center space-x-6 text-sm shrink-0">
             <a
-              href="tel:+917869752084"
+              href="tel:+918718898316"
               className="flex items-center space-x-1.5 opacity-80 hover:opacity-100 transition-opacity duration-200"
               style={hasNavbarSettings ? { color: tenant.settings.navbarText } : {}}
             >
               <Phone className="w-4 h-4" />
-              <span className="font-medium">+91 7869752084</span>
+              <span className="font-medium">+91 87188 98316</span>
             </a>
             <div
               className="flex items-center space-x-1.5 opacity-80"
@@ -197,9 +197,9 @@ export function Header({ tenant }) {
           >
             {/* Contact Strip */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-1 opacity-80">
-              <a href="tel:+917869752084" className="flex items-center gap-1.5 font-medium">
+              <a href="tel:+918718898316" className="flex items-center gap-1.5 font-medium">
                 <Phone className="w-3.5 h-3.5" />
-                <span>+91 7869752084</span>
+                <span>+91 87188 98316</span>
               </a>
               <div className="flex items-center gap-1.5 font-medium">
                 <MapPin className="w-3.5 h-3.5" />

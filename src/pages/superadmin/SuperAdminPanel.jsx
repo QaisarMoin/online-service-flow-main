@@ -13,7 +13,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import {
   ShieldCheck, Users, UserPlus, Trash2, ExternalLink,
   X, Globe, Store, ToggleLeft, ToggleRight, Calendar, LayoutDashboard,
-  FileText, TrendingUp, UserCheck
+  FileText, TrendingUp, UserCheck, PhoneCall
 } from "lucide-react";
 
 export default function SuperAdminPanel() {
@@ -43,6 +43,19 @@ export default function SuperAdminPanel() {
   const { data: tenants = [], isLoading: loadingTenants } = useQuery({
     queryKey: ["tenants"],
     queryFn: () => api.get("/tenants"),
+  });
+
+  const { data: leads = [], isLoading: loadingLeads } = useQuery({
+    queryKey: ["leads"],
+    queryFn: () => api.get("/leads"),
+  });
+
+  const updateLeadStatusMutation = useMutation({
+    mutationFn: ({ id, status }) => api.patch(`/leads/${id}`, { status }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["leads"]);
+      toast({ title: "Lead Updated", description: "Lead status updated successfully." });
+    },
   });
 
   // ── Create Admin ─────────────────────────────────────
@@ -186,6 +199,13 @@ export default function SuperAdminPanel() {
       description: "Register and manage shop owner admin accounts",
       icon: Users,
       badge: admins.length,
+    },
+    {
+      id: "leads",
+      label: "Shop Leads",
+      description: "Inquiries from MP Online & Cyber Cafe owners requesting a shop",
+      icon: PhoneCall,
+      badge: leads.filter(l => l.status === "new").length,
     },
   ];
 
@@ -672,6 +692,74 @@ export default function SuperAdminPanel() {
                 </Card>
               </div>
             )}
+          </TabsContent>
+
+          {/* ── SHOP LEADS TAB ── */}
+          <TabsContent value="leads" className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-white font-bold text-lg">MP Online & Cyber Cafe Inquiries</h2>
+                <p className="text-white/45 text-xs">Shop owners who submitted the landing page lead form</p>
+              </div>
+            </div>
+
+            <div className="bg-white/5 border border-white/10 rounded-2xl overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-white/10 text-[11px] font-bold text-white/40 uppercase tracking-wider">
+                    <th className="py-4 px-5">Owner & Phone</th>
+                    <th className="py-4 px-5">Shop / Center</th>
+                    <th className="py-4 px-5">City</th>
+                    <th className="py-4 px-5">Date</th>
+                    <th className="py-4 px-5">Status</th>
+                    <th className="py-4 px-5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {loadingLeads ? (
+                    <tr><td colSpan="6" className="text-center py-10 text-white/30 text-sm">Loading leads...</td></tr>
+                  ) : leads.length === 0 ? (
+                    <tr><td colSpan="6" className="text-center py-10 text-white/30 text-sm">No inquiries yet.</td></tr>
+                  ) : leads.map((lead) => (
+                    <tr key={lead._id} className="hover:bg-white/5 transition-colors">
+                      <td className="py-4 px-5">
+                        <div className="font-bold text-white text-sm">{lead.name}</div>
+                        <a href={`tel:${lead.phone}`} className="text-[11px] text-indigo-300 font-mono hover:underline">
+                          {lead.phone}
+                        </a>
+                      </td>
+                      <td className="py-4 px-5 text-sm text-white/80 font-semibold">{lead.shopName}</td>
+                      <td className="py-4 px-5 text-xs text-white/60">{lead.city || "—"}</td>
+                      <td className="py-4 px-5 text-xs text-white/50">
+                        {new Date(lead.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="py-4 px-5">
+                        <Badge className={`text-[10px] font-bold border-none rounded-lg px-2 py-0.5 ${
+                          lead.status === "converted"
+                            ? "bg-emerald-500/20 text-emerald-400"
+                            : lead.status === "contacted"
+                            ? "bg-amber-500/20 text-amber-300"
+                            : "bg-blue-500/20 text-blue-300"
+                        }`}>
+                          {lead.status}
+                        </Badge>
+                      </td>
+                      <td className="py-4 px-5 text-right">
+                        <select
+                          value={lead.status}
+                          onChange={(e) => updateLeadStatusMutation.mutate({ id: lead._id, status: e.target.value })}
+                          className="bg-slate-800 border border-white/15 text-white rounded-lg h-8 px-2 text-xs"
+                        >
+                          <option value="new">New</option>
+                          <option value="contacted">Contacted</option>
+                          <option value="converted">Converted</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </TabsContent>
         </Tabs>
     </DashboardShell>
